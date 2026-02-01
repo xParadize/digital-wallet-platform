@@ -93,7 +93,7 @@ resilience4j:
       cardServiceCircuitBreaker:
         base-config: highload-general
       userServiceCircuitBreaker:
-        base-config: default
+        base-config: highload-general
       transactionServiceCircuitBreaker:
         base-config: highload-general
       analyticsServiceCircuitBreaker:
