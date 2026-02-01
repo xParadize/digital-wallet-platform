@@ -80,7 +80,14 @@ resilience4j:
         minimum-number-of-calls: 5
     instances:
       authServiceCircuitBreaker:
-        base-config: default
+        register-health-indicator: true
+        sliding-window-size: 50
+        minimum-number-of-calls: 10
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
       cardServiceCircuitBreaker:
         register-health-indicator: true
         sliding-window-size: 50

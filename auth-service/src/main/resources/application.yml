@@ -69,6 +69,13 @@ eureka:
     ip-address: ${EUREKA_INSTANCE_IP_ADDRESS}
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: 'prometheus,health,info,circuitbreakers'
+  health:
+    circuitbreakers:
+      enabled: true
   tracing:
     sampling:
       probability: ${TRACING_PROBABILITY}
@@ -84,6 +91,36 @@ management:
       endpoint: http://${ZIPKIN_HOST}:${ZIPKIN_PORT}/api/v2/spans
       export:
         enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      cardServiceCircuitBreaker:
+        register-health-indicator: true
+        sliding-window-size: 50
+        minimum-number-of-calls: 10
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        record-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.lang.RuntimeException
+          - java.io.IOException
+          - java.net.ConnectException
+        ignore-exceptions:
+          - com.wallet.authservice.exception.ConfirmationTokenException
+          - com.wallet.authservice.exception.FieldValidationException
+          - com.wallet.authservice.exception.IncorrectPasswordException
+          - com.wallet.authservice.exception.IncorrectSearchPath
+          - com.wallet.authservice.exception.InvalidAuthorizationException
+          - com.wallet.authservice.exception.JwtTokenExpiredException
+          - com.wallet.authservice.exception.PasswordMismatchException
+          - com.wallet.authservice.exception.UserAlreadyExistsException
+          - com.wallet.authservice.exception.UserNotFoundException
+          - com.wallet.authservice.exception.UserPrototypeNotFoundException
 
 logging:
   pattern:

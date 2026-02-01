@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
-@FeignClient(name = "${digital-wallet-platform.services.user-service.uri}")
+@FeignClient(
+        name = "${digital-wallet-platform.services.user-service.uri}",
+        fallback = UserServiceFeignFallback.class
+)
 public interface UserFeignClient {
 
     @PostMapping("/api/v1/users")
