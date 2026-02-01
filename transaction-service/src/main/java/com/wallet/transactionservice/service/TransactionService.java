@@ -10,8 +10,8 @@ import com.wallet.transactionservice.enums.CardType;
 import com.wallet.transactionservice.enums.TransactionEventType;
 import com.wallet.transactionservice.enums.TransactionStatus;
 import com.wallet.transactionservice.exception.TransactionNotFoundException;
-import com.wallet.transactionservice.feign.AnalyticsFeignClient;
-import com.wallet.transactionservice.feign.CardFeignClient;
+import com.wallet.transactionservice.feign.analytics.AnalyticsFeignClient;
+import com.wallet.transactionservice.feign.card.CardFeignClient;
 import com.wallet.transactionservice.mapper.TransactionMapper;
 import com.wallet.transactionservice.repository.OutboxRepository;
 import com.wallet.transactionservice.repository.TransactionRepository;
@@ -172,7 +172,7 @@ public class TransactionService {
     @Transactional(readOnly = true)
     public void validateUserCardAccessWithDate(String cardNumber, UUID userId, LocalDate from, LocalDate to) {
         localDateValidator.validate(cardNumber, from, to);
-        CardInfoDto cardInfoDto = cardFeignClient.getCardByNumber(cardNumber);
+        CardInfoDto cardInfoDto = cardFeignClient.getCardByNumber(cardNumber).getBody();
         paymentValidator.validateCardOwnership(cardInfoDto, userId);
     }
 

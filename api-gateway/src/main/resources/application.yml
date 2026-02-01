@@ -78,38 +78,26 @@ resilience4j:
         wait-duration-in-open-state: 5s
         failure-rate-threshold: 50
         minimum-number-of-calls: 5
+      highload-general:
+        register-health-indicator: true
+        sliding-window-size: 50
+        minimum-number-of-calls: 10
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
     instances:
       authServiceCircuitBreaker:
-        register-health-indicator: true
-        sliding-window-size: 50
-        minimum-number-of-calls: 10
-        permitted-number-of-calls-in-half-open-state: 5
-        automatic-transition-from-open-to-half-open-enabled: true
-        wait-duration-in-open-state: 30s
-        failure-rate-threshold: 50
-        event-consumer-buffer-size: 10
+        base-config: highload-general
       cardServiceCircuitBreaker:
-        register-health-indicator: true
-        sliding-window-size: 50
-        minimum-number-of-calls: 10
-        permitted-number-of-calls-in-half-open-state: 5
-        automatic-transition-from-open-to-half-open-enabled: true
-        wait-duration-in-open-state: 30s
-        failure-rate-threshold: 50
-        event-consumer-buffer-size: 10
+        base-config: highload-general
       userServiceCircuitBreaker:
         base-config: default
       transactionServiceCircuitBreaker:
-        base-config: default
+        base-config: highload-general
       analyticsServiceCircuitBreaker:
-        register-health-indicator: true
-        sliding-window-size: 50
-        minimum-number-of-calls: 10
-        permitted-number-of-calls-in-half-open-state: 5
-        automatic-transition-from-open-to-half-open-enabled: true
-        wait-duration-in-open-state: 30s
-        failure-rate-threshold: 50
-        event-consumer-buffer-size: 10
+        base-config: highload-general
 
 management:
   tracing:

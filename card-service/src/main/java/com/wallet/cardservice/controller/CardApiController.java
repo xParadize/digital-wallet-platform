@@ -77,12 +77,12 @@ public class CardApiController {
     })
     @SecurityRequirement(name = "Bearer Authentication")
     @GetMapping("/{card_number}/lookup")
-    public CardInfoDto getCardByNumber(
+    public ResponseEntity<CardInfoDto> getCardByNumber(
             @Parameter(description = "Card number") @PathVariable("card_number") String number,
             @RequestHeader("Authorization") String authorizationHeader) {
         String jwt = extractJwtFromHeader(authorizationHeader);
         UUID userId = UUID.fromString(jwtService.extractUserIdFromJwt(jwt));
-        return cardService.getCardInfoByNumber(number, userId);
+        return ResponseEntity.ok(cardService.getCardInfoByNumber(number, userId));
     }
 
     @Operation(summary = "Get user cards", description = "Returns a paginated list of cards for the authenticated user, with optional sorting.")

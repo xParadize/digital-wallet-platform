@@ -1,4 +1,4 @@
-package com.wallet.transactionservice.feign;
+package com.wallet.transactionservice.feign.card;
 
 import com.wallet.transactionservice.dto.CardInfoDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -13,7 +13,7 @@ import java.util.UUID;
 public interface CardFeignClient {
 
     @GetMapping("/api/v1/cards/{card_number}/lookup")
-    CardInfoDto getCardByNumber(@PathVariable("card_number") String number);
+    ResponseEntity<CardInfoDto> getCardByNumber(@PathVariable("card_number") String number);
 
     @PostMapping("/api/v1/cards/{card_number}/payment")
     ResponseEntity<HttpStatus> createPayment(@PathVariable("card_number") String cardNumber,

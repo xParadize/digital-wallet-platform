@@ -1,4 +1,4 @@
-package com.wallet.transactionservice.feign;
+package com.wallet.transactionservice.feign.analytics;
 
 import com.wallet.transactionservice.dto.CategorySpendingReportRequest;
 import org.springframework.cloud.openfeign.FeignClient;

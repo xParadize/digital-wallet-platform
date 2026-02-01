@@ -4,7 +4,7 @@ import com.wallet.transactionservice.dto.*;
 import com.wallet.transactionservice.entity.PaymentOfferEntity;
 import com.wallet.transactionservice.entity.Transaction;
 import com.wallet.transactionservice.exception.PaymentFailedException;
-import com.wallet.transactionservice.feign.CardFeignClient;
+import com.wallet.transactionservice.feign.card.CardFeignClient;
 import com.wallet.transactionservice.mapper.PaymentOfferMapper;
 import com.wallet.transactionservice.util.PaymentValidator;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class PaymentOrchestrator {
 
     public PaymentResult processPayment(UUID userId, String offerId, PaymentRequestDto paymentRequest) {
         PaymentOffer paymentOffer = cacheService.getPaymentOfferById(offerId);
-        CardInfoDto cardInfo = cardFeignClient.getCardByNumber(paymentRequest.getCardNumber());
+        CardInfoDto cardInfo = cardFeignClient.getCardByNumber(paymentRequest.getCardNumber()).getBody();
         paymentValidator.validatePayment(paymentRequest, cardInfo, userId, paymentOffer);
 
         PaymentOfferEntity paymentOfferEntity = paymentOfferMapper.toEntity(paymentOffer);
