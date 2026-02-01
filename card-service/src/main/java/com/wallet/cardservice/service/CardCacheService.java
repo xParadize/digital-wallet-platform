@@ -4,7 +4,7 @@ import com.wallet.cardservice.dto.CachedCardInfo;
 import com.wallet.cardservice.dto.Holder;
 import com.wallet.cardservice.entity.Card;
 import com.wallet.cardservice.exception.CardNotFoundException;
-import com.wallet.cardservice.feign.UserFeignClient;
+import com.wallet.cardservice.feign.user.UserFeignClient;
 import com.wallet.cardservice.mapper.CardDetailsMapper;
 import com.wallet.cardservice.mapper.CardMapper;
 import com.wallet.cardservice.mapper.CardMetadataMapper;
@@ -37,7 +37,7 @@ public class CardCacheService {
         return buildCachedCardInfo(card);
     }
 
-    @Cacheable(value = "holder", key = "#userId")
+    @Cacheable(value = "holder", key = "#userId", unless = "#result.name == 'Unknown'")
     public Holder getHolderCached(UUID userId) {
         return userFeignClient.getCardHolder(userId).getBody();
     }

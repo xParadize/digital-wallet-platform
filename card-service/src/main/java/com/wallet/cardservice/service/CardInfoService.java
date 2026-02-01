@@ -24,13 +24,10 @@ public class CardInfoService {
     @Transactional(readOnly = true)
     public CardInfoDto getCardInfoById(Long cardId, UUID userId) {
         CachedCardInfo cachedInfo = cardCacheService.getCardInfoCached(cardId);
-
         if (!cachedInfo.userId().equals(userId)) {
             throw new CardAccessDeniedException("Access to the card is forbidden");
         }
-
         Holder holder = cardCacheService.getHolderCached(userId);
-
         return buildCardInfoDto(cachedInfo, holder);
     }
 
@@ -38,10 +35,8 @@ public class CardInfoService {
     public CardInfoDto getCardInfoByNumber(String cardNumber, UUID userId) {
         Card card = cardRepository.findByCardNumberAndUserIdWithDetails(cardNumber, userId)
                 .orElseThrow(() -> new CardAccessDeniedException("Access to the card is forbidden"));
-
         CachedCardInfo cachedInfo = cardCacheService.getCardInfoCached(card.getId());
         Holder holder = cardCacheService.getHolderCached(userId);
-
         return buildCardInfoDto(cachedInfo, holder);
     }
 

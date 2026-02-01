@@ -14,7 +14,7 @@ import com.wallet.cardservice.event.CardStatusChangedEvent;
 import com.wallet.cardservice.exception.CardNotFoundException;
 import com.wallet.cardservice.exception.CardStatusActionException;
 import com.wallet.cardservice.exception.InsufficientBalanceException;
-import com.wallet.cardservice.feign.TransactionFeignClient;
+import com.wallet.cardservice.feign.transaction.TransactionFeignClient;
 import com.wallet.cardservice.kafka.CardKafkaProducer;
 import com.wallet.cardservice.mapper.CardMapper;
 import com.wallet.cardservice.repository.CardRepository;
@@ -63,13 +63,6 @@ public class CardService {
         return cards.stream()
                 .map(this::getPreviewCardInfo)
                 .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public Card getCardById(Long cardId, UUID userId) {
-        cardSecurityProvider.checkCardOwner(cardId, userId);
-        return cardRepository.findById(cardId)
-                .orElseThrow(() -> new CardNotFoundException("Card not found"));
     }
 
     @Transactional(readOnly = true)

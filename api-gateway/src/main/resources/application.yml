@@ -18,22 +18,42 @@ spring:
               uri: lb://${AUTH_SERVICE_BASE_URL}
               predicates:
                 - Path=/api/v1/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: authServiceCircuitBreaker
             - id: card-service
               uri: lb://${CARD_SERVICE_BASE_URL}
               predicates:
                 - Path=/api/v1/cards/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: cardServiceCircuitBreaker
             - id: user-service
               uri: lb://${USER_SERVICE_BASE_URL}
               predicates:
                 - Path=/api/v1/users/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: userServiceCircuitBreaker
             - id: transaction-service
               uri: lb://${TRANSACTION_SERVICE_BASE_URL}
               predicates:
                 - Path=/api/v1/transactions/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: transactionServiceCircuitBreaker
             - id: analytics-service
               uri: lb://${ANALYTICS_SERVICE_BASE_URL}
               predicates:
                 - Path=/api/v1/analytics/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: analyticsServiceCircuitBreaker
 
 eureka:
   client:
@@ -48,6 +68,34 @@ eureka:
     hostname: ${EUREKA_INSTANCE_HOSTNAME}
     prefer-ip-address: false
     ip-address: ${EUREKA_INSTANCE_IP_ADDRESS}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        permitted-number-of-calls-in-half-open-state: 3
+        wait-duration-in-open-state: 5s
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 5
+    instances:
+      authServiceCircuitBreaker:
+        base-config: default
+      cardServiceCircuitBreaker:
+        register-health-indicator: true
+        sliding-window-size: 50
+        minimum-number-of-calls: 10
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+      userServiceCircuitBreaker:
+        base-config: default
+      transactionServiceCircuitBreaker:
+        base-config: default
+      analyticsServiceCircuitBreaker:
+        base-config: default
 
 management:
   tracing:

@@ -74,7 +74,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: 'prometheus,health,info'
+        include: 'prometheus,health,info,circuitbreakers'
+  health:
+    circuitbreakers:
+      enabled: true
   tracing:
     sampling:
       probability: ${TRACING_PROBABILITY}
@@ -100,6 +103,41 @@ management:
     metrics:
       export:
         enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      cardServiceCircuitBreaker:
+        register-health-indicator: true
+        sliding-window-size: 50 # Количество последних вызовов для анализа
+        minimum-number-of-calls: 10 # Минимальное кол-во вызовов перед расчетом статистики
+        permitted-number-of-calls-in-half-open-state: 5 # Сколько пробных вызовов пропустить в полуоткрытом состоянии
+        automatic-transition-from-open-to-half-open-enabled: true  # Автоматический переход в Half-Open (без необходимости внешнего триггера)
+        wait-duration-in-open-state: 30s # Сколько ждать перед попыткой снова вызвать сервис (переход в Half-Open)
+        failure-rate-threshold: 50 # Если 50% запросов упали — открываем цепь
+        event-consumer-buffer-size: 10
+        record-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.lang.RuntimeException
+          - java.io.IOException
+          - java.net.ConnectException
+        ignore-exceptions:
+          - com.wallet.cardservice.exception.CardAccessDeniedException
+          - com.wallet.cardservice.exception.CardAmountException
+          - com.wallet.cardservice.exception.CardDetailsNotFoundException
+          - com.wallet.cardservice.exception.CardLimitException
+          - com.wallet.cardservice.exception.CardLimitNotFoundException
+          - com.wallet.cardservice.exception.CardMetadataNotFoundException
+          - com.wallet.cardservice.exception.CardNotFoundException
+          - com.wallet.cardservice.exception.CardSortException
+          - com.wallet.cardservice.exception.CardStatusActionException
+          - com.wallet.cardservice.exception.FieldValidationException
+          - com.wallet.cardservice.exception.IncorrectSearchPath
+          - com.wallet.cardservice.exception.InsufficientBalanceException
+          - com.wallet.cardservice.exception.InvalidAuthorizationException
+          - com.wallet.cardservice.exception.JwtExpiredException
+          - com.wallet.cardservice.exception.PageParamsException
 
 logging:
   pattern:

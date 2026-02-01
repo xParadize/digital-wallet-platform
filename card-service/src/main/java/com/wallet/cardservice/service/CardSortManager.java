@@ -2,7 +2,7 @@ package com.wallet.cardservice.service;
 
 import com.wallet.cardservice.entity.Card;
 import com.wallet.cardservice.enums.CardSortOrder;
-import com.wallet.cardservice.feign.TransactionFeignClient;
+import com.wallet.cardservice.feign.transaction.TransactionFeignClient;
 import com.wallet.cardservice.repository.CardRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
