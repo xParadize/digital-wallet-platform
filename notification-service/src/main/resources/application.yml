@@ -14,8 +14,6 @@ digital-wallet-platform:
       uri: ${TRANSACTION_GENERATOR_BASE_URL}
     user-service:
       uri: ${USER_SERVICE_BASE_URL}
-    wallet-service:
-      uri: ${WALLET_SERVICE_BASE_URL}
 
 server:
   port: 8007

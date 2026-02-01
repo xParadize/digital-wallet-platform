@@ -14,8 +14,6 @@ digital-wallet-platform:
       uri: ${TRANSACTION_GENERATOR_BASE_URL}
     user-service:
       uri: ${USER_SERVICE_BASE_URL}
-    wallet-service:
-      uri: ${WALLET_SERVICE_BASE_URL}
 
 server:
   port: 8008
@@ -58,6 +56,13 @@ eureka:
     ip-address: ${EUREKA_INSTANCE_IP_ADDRESS}
 
 management:
+  endpoints:
+    web:
+      exposure:
+        include: 'prometheus,health,info,circuitbreakers'
+  health:
+    circuitbreakers:
+      enabled: true
   tracing:
     sampling:
       probability: ${TRACING_PROBABILITY}
@@ -73,6 +78,31 @@ management:
       endpoint: http://${ZIPKIN_HOST}:${ZIPKIN_PORT}/api/v2/spans
       export:
         enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      analyticsServiceCircuitBreaker:
+        register-health-indicator: true
+        sliding-window-size: 50
+        minimum-number-of-calls: 10
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        record-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.lang.RuntimeException
+          - java.io.IOException
+          - java.net.ConnectException
+        ignore-exceptions:
+          - com.wallet.analyticsservice.exception.CardAccessDeniedException
+          - com.wallet.analyticsservice.exception.ExpenseAnalysisReportNotFoundException
+          - com.wallet.analyticsservice.exception.IncorrectSearchPath
+          - com.wallet.analyticsservice.exception.InvalidAuthorizationException
+          - com.wallet.analyticsservice.exception.UnsupportedEventTypeException
 
 logging:
   pattern:
