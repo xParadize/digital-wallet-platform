@@ -54,7 +54,6 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/change-password").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
                         .requestMatchers("/api/v1/card/**").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
                         .requestMatchers("/api/v1/transactions/**").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
-                        .requestMatchers("/api/v1/wallet/**").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
                         .requestMatchers(HttpMethod.GET, "/api/v1/user/exists/**").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
                         .requestMatchers(HttpMethod.GET, "/api/v1/user/**").hasAnyRole("USER", "ADMIN", "VERIFIED_EMAIL")
                         .anyRequest().authenticated())

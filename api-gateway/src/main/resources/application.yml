@@ -7,6 +7,10 @@ spring:
     name: api-gateway
   config:
     import: optional:file:.env[.properties]
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
   cloud:
     gateway:
       server:
@@ -98,6 +102,10 @@ resilience4j:
         base-config: highload-general
       analyticsServiceCircuitBreaker:
         base-config: highload-general
+
+rate-limiter:
+  window-seconds: 3600
+  max-requests: 1000
 
 management:
   tracing:
